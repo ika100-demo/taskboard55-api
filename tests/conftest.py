@@ -122,7 +122,7 @@ def db_proxy(database_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[Out
     """A proxy in front of the test database; the service connects through it."""
     with OutageProxy.for_url(database_url) as proxy:
         monkeypatch.setenv("DATABASE_URL", proxy.url)
-        _restart()
+        _reset_task_store()
         try:
             yield proxy
         finally:
