@@ -80,8 +80,9 @@ def test_schema_is_created_on_empty_database(
         {"title": "Buy milk"},
         {"title": "File taxes", "due_date": "2027-04-30"},
         {"title": "x" * 200},
+        {"title": "Old", "due_date": "2001-01-01"},
     ],
-    ids=["plain", "due-date", "200-chars"],
+    ids=["plain", "due-date", "200-chars", "past-due-date"],
 )
 def test_valid_task_is_stored(
     client: TestClient, database_url: str, body: dict[str, Any]
@@ -89,12 +90,17 @@ def test_valid_task_is_stored(
     response = client.post("/tasks", json=body)
     assert response.status_code == 201
     created = response.json()
+    assert isinstance(created["id"], int) and not isinstance(created["id"], bool)
     assert created["title"] == body["title"]
     assert created["due_date"] == body.get("due_date")
     rows = _rows(database_url)
     assert len(rows) == 1
     assert rows[0][0] == created["id"]
     assert rows[0][1] == body["title"]
+    sent_due = body.get("due_date")
+    assert (rows[0][2].isoformat() if rows[0][2] else None) == sent_due
+    listed = client.get("/tasks").json()
+    assert listed == [{"id": created["id"], "title": body["title"], "due_date": sent_due}]
 
 
 @pytest.mark.parametrize(
@@ -115,7 +121,12 @@ def test_rejected_task_stores_no_row(
 ) -> None:  # AC-002.4
     response = client.post("/tasks", json=body)
     assert response.status_code == 422
-    assert isinstance(response.json()["detail"], list)
+    detail = response.json()["detail"]
+    assert isinstance(detail, list)
+    field = "due_date" if "due_date" in body else "title"
+    assert field in [part for entry in detail for part in entry["loc"]]
+    if body.get("title") == "   ":
+        assert any(entry["type"] == "value_error" for entry in detail)
     assert _row_count(client, database_url) == 0
 
 

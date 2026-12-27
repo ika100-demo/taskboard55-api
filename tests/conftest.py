@@ -33,6 +33,16 @@ def _reset_task_store() -> None:
         reset()
 
 
+def _restart() -> None:
+    """A restart of the service: fails loudly when the seam is missing, never a silent no-op."""
+    from taskboard55_api.tasks import store
+
+    reset = getattr(store, "reset_task_store", None)
+    if reset is None:
+        pytest.fail("taskboard55_api.tasks.store.reset_task_store is missing (design 002)")
+    reset()
+
+
 def _free_port() -> int:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -104,7 +114,7 @@ def database_url(postgres_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator
 @pytest.fixture()
 def restart_service() -> Callable[[], None]:
     """A callable standing in for a process restart against the same database."""
-    return _reset_task_store
+    return _restart
 
 
 @pytest.fixture()
@@ -112,7 +122,7 @@ def db_proxy(database_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[Out
     """A proxy in front of the test database; the service connects through it."""
     with OutageProxy.for_url(database_url) as proxy:
         monkeypatch.setenv("DATABASE_URL", proxy.url)
-        _reset_task_store()
+        _restart()
         try:
             yield proxy
         finally:
