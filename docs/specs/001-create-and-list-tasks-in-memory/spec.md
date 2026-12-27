@@ -1,7 +1,7 @@
 ---
 spec_id: 001-create-and-list-tasks-in-memory
 title: Create and list tasks in memory
-status: draft
+status: approved
 priority: P1
 shape: service-python
 docs: needed
@@ -57,3 +57,4 @@ As an API client, I want to list all tasks, so that I can show the board's curre
 - 2026-12-27 created
 - 2026-12-27 priority P1 proposed: P1: normal bug or feature
 - 2026-12-27 amended: open question on access answered (anyone, no authentication), folded into AC-001.1, AC-001.4 and the non-goals
+- 2026-12-27 approved
