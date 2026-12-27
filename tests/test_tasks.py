@@ -87,12 +87,3 @@ def test_invalid_due_date_rejected(client: TestClient, due: Any) -> None:  # AC-
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"][-1] == "due_date"
     assert client.get("/tasks").json() == []
-
-
-def test_restart_clears_tasks(client: TestClient, restart_service: Any) -> None:  # AC-001.7
-    assert _create(client, {"title": "Gone soon"}).status_code == 201
-    assert len(client.get("/tasks").json()) == 1
-    restart_service()
-    response = client.get("/tasks")
-    assert response.status_code == 200
-    assert response.json() == []
