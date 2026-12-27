@@ -40,3 +40,11 @@ Survived (a test that names the criterion would fail if it checked this):
 - `src/taskboard55_api/tasks/store.py:33 return value → None`
 - `src/taskboard55_api/tasks/store.py:14 1 → 2`
 - `src/taskboard55_api/tasks/store.py:20 1 → 2`
+
+## Docs
+
+Checked README.md (docs:features, docs:usage) and docs/api.md at 28fae3f against spec.md and the code. Docs check ok, covers AC-001.1 to AC-001.7, none missing.
+
+- Every statement matches the spec and code: routes, 201/200/422 outcomes, id from 1 growing by 1, null due_date, past dates accepted, creation order, in-memory only, no auth, unknown fields ignored, native 422 body with loc ending in the field.
+- api.md "no id is used" on 422: true, validation runs before the store assigns an id (AC-001.5 test checks the following list only; acceptable).
+- Deviations: none.
