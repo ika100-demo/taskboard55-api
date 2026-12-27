@@ -3,9 +3,49 @@
 Task API
 
 <!-- docs:features -->
+## Features
+
+- Create a task with a title and an optional due date, without credentials. The service answers 201 with the new task's integer `id`, its `title` and its `due_date` (`null` when you send none). <!-- covers: AC-001.1 -->
+- Set a due date as a real calendar date in `YYYY-MM-DD` form. The service echoes it back and accepts dates in the past. <!-- covers: AC-001.2 -->
+- List all tasks. A fresh service answers 200 with `[]`. <!-- covers: AC-001.3 -->
+- The list is a JSON array of `{id, title, due_date}` in creation order. Each `id` matches the one in the create response. <!-- covers: AC-001.4 -->
+- A title that is missing, not a string, empty, only whitespace or longer than 200 characters gets 422, and no task is created. <!-- covers: AC-001.5 -->
+- A `due_date` that is not a real `YYYY-MM-DD` date (for example `2027-02-30`, `30.04.2027` or `2027-04-30T10:00:00`) gets 422, and no task is created. <!-- covers: AC-001.6 -->
+- Tasks live in memory only. After a service restart `GET /tasks` returns `[]`. <!-- covers: AC-001.7 -->
+
+See [docs/api.md](docs/api.md) for the full reference.
 <!-- /docs:features -->
 
 <!-- docs:usage -->
+## Usage
+
+Create a task:
+
+```bash
+curl -X POST http://localhost:8080/tasks \
+  -H 'Content-Type: application/json' \
+  -d '{"title": "Buy milk", "due_date": "2027-04-30"}'
+```
+
+Answer (201):
+
+```json
+{"id": 1, "title": "Buy milk", "due_date": "2027-04-30"}
+```
+<!-- covers: AC-001.1, AC-001.2 -->
+
+List tasks:
+
+```bash
+curl http://localhost:8080/tasks
+```
+
+Answer (200):
+
+```json
+[{"id": 1, "title": "Buy milk", "due_date": "2027-04-30"}]
+```
+<!-- covers: AC-001.3, AC-001.4 -->
 <!-- /docs:usage -->
 
 Owned by @ika100-demo.
