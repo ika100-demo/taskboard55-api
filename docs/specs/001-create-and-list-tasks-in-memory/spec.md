@@ -27,7 +27,7 @@ As an API client, I want to list all tasks, so that I can show the board's curre
 - **AC-001.4** Given tasks "A", "B" and "C" created in that order, when a client without any credentials sends `GET /tasks`, then the response is `200` with a JSON array of three objects, each with `id`, `title` and `due_date`, in creation order, and each `id` equal to the one its create response returned. (smoke)
 - **AC-001.5** Given a running service, when a client sends `POST /tasks` whose `title` is missing, not a string, empty, only whitespace or longer than 200 characters, then the response is `422` and a following `GET /tasks` lists no new task.
 - **AC-001.6** Given a running service, when a client sends `POST /tasks` with a `due_date` that is not a calendar date in `YYYY-MM-DD` form (such as `"2027-02-30"`, `"30.04.2027"` or `"2027-04-30T10:00:00"`), then the response is `422` and no task is created.
-- **AC-001.7** Given tasks created in a running service, when the service is restarted, then `GET /tasks` returns `[]`.
+- ~~**AC-001.7**~~ superseded by AC-002.1 on 2026-12-27: Given tasks created in a running service, when the service is restarted, then `GET /tasks` returns `[]`.
 
 ## Non-goals
 
@@ -60,3 +60,4 @@ As an API client, I want to list all tasks, so that I can show the board's curre
 - 2026-12-27 approved
 - 2026-12-27 building
 - 2026-12-27 done
+- 2026-12-27 AC-001.7 superseded by AC-002.1

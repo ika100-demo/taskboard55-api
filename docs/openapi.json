@@ -27,6 +27,20 @@
         "title": "HealthResponse",
         "type": "object"
       },
+      "StorageUnavailable": {
+        "description": "Body of the 503 answer.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "StorageUnavailable",
+        "type": "object"
+      },
       "Task": {
         "description": "A stored task.",
         "properties": {
@@ -231,6 +245,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageUnavailable"
+                }
+              }
+            },
+            "description": "Task storage unavailable"
           }
         },
         "summary": "List Tasks",
@@ -271,6 +295,16 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageUnavailable"
+                }
+              }
+            },
+            "description": "Task storage unavailable"
           }
         },
         "summary": "Create Task",

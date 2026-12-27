@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
-from fastapi.responses import Response
+import anyio.to_thread
+import structlog
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, Response
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel
@@ -13,6 +17,7 @@ from pydantic import BaseModel
 from . import __version__
 from .logging_config import configure_logging
 from .metrics import MetricsMiddleware
+from .tasks import TaskStorageUnavailable, get_task_store, reset_task_store
 from .tasks import router as tasks_router
 from .tracing import configure_tracing, tracing_enabled
 
@@ -20,7 +25,31 @@ configure_logging(level=os.environ.get("LOG_LEVEL", "INFO"))
 if tracing_enabled():
     configure_tracing()
 
-app = FastAPI(title="taskboard55-api", version=__version__)
+log = structlog.get_logger()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Attempt the schema at startup without blocking it; release the pool at shutdown."""
+    try:
+        await anyio.to_thread.run_sync(get_task_store().ensure_schema)
+    except TaskStorageUnavailable:
+        log.warning("task_schema_deferred")
+    yield
+    reset_task_store()
+
+
+app = FastAPI(title="taskboard55-api", version=__version__, lifespan=lifespan)
+
+
+@app.exception_handler(TaskStorageUnavailable)
+async def task_storage_unavailable_handler(
+    _request: Request, _exc: TaskStorageUnavailable
+) -> JSONResponse:
+    """Answer a storage outage with 503."""
+    return JSONResponse(status_code=503, content={"detail": "Task storage unavailable"})
+
+
 app.add_middleware(MetricsMiddleware)
 app.include_router(tasks_router)
 if tracing_enabled():
