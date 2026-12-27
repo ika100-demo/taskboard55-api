@@ -18,3 +18,10 @@ Configuration is read exclusively from environment variables. Defaults below are
 | `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` | _(project name)_ | Resource attributes; set by the observability setting of the environment. |
 | `OTLP_ENDPOINT` | _(unset)_ | Legacy gRPC endpoint (kept for compatibility); prefer the standard variables. |
 | `METRICS_PORT` | `8080` | Port serving `/metrics` (same as the main HTTP port unless overridden). |
+
+## Storage
+
+| Variable | Default | Description |
+|---|---|---|
+| `DATABASE_URL` | _(unset: task endpoints answer 503)_ | Postgres connection URL, e.g. `postgresql://<host>:5432/<db>`; credentials come from the deployment, never from the repo. Connect, pool and statement timeouts are 3 s each; an outage answers `503 {"detail": "Task storage unavailable"}`. |
+| `TEST_DATABASE_URL` | _(unset)_ | Tests only: Postgres cluster the test suite uses instead of the devbox one. |
